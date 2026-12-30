@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Temperature Andon Board</title>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #111; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; }
+    .status { font-size: 2rem; font-weight: bold; padding: 12px 40px; border-radius: 8px; margin-bottom: 30px; background: #1e7e34; }
+    .status.warn { background: #d39e00; color: #000; }
+    .status.alert { background: #c82333; }
+    .grid { display: flex; gap: 30px; }
+    .card { background: #1e1e1e; border: 2px solid #333; border-radius: 12px; padding: 30px 50px; text-align: center; min-width: 200px; }
+    .label { font-size: 1.1rem; color: #aaa; text-transform: uppercase; }
+    .value { font-size: 4rem; font-weight: bold; margin-top: 10px; }
+    .footer { margin-top: 30px; font-size: 1rem; color: #888; }
+  </style>
+</head>
+<body>
+  <div id="status" class="status">CONNECTING...</div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="label">Celsius</div>
+      <div id="deg" class="value">-- °C</div>
+    </div>
+    <div class="card">
+      <div class="label">Fahrenheit</div>
+      <div id="fah" class="value">-- °F</div>
+    </div>
+  </div>
+
+  <div class="footer">Last Update: <span id="time">--</span></div>
+
+  <script>
+    const statusEl = document.getElementById("status");
+    const degEl = document.getElementById("deg");
+    const fahEl = document.getElementById("fah");
+    const timeEl = document.getElementById("time");
+
+    const source = new EventSource("http://127.0.0.1:8000/api/temp_rec/");
+
+    source.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      if (data.message) {
+        statusEl.textContent = data.message.toUpperCase();
+        statusEl.className = "status warn";
+        return;
+      }
+
+      const temp = parseFloat(data.deg);
+      degEl.textContent = `${data.deg} °C`;
+      fahEl.textContent = `${data.fah} °F`;
+      timeEl.textContent = data.time;
+
+      if (temp >= 200) {
+        statusEl.textContent = "HIGH TEMP ALERT";
+        statusEl.className = "status alert";
+      } else if (temp >= 150) {
+        statusEl.textContent = "WARNING";
+        statusEl.className = "status warn";
+      } else {
+        statusEl.textContent = "NORMAL";
+        statusEl.className = "status";
+      }
+    };
+
+    source.onerror = () => {
+      statusEl.textContent = "DISCONNECTED";
+      statusEl.className = "status alert";
+    };
+  </script>
+</body>
+</html>
