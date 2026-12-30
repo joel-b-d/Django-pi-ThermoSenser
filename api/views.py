@@ -1,13 +1,17 @@
-from rest_framework.decorators import api_view
-from rest_framework.response import Response
+import json
+import time
+from django.http import StreamingHttpResponse
+from django.shortcuts import render
 from .models import sensor_model
 from .serializer import serial_convert
-from django.http import StreamingHttpResponse
-import time,json
 
-@api_view(['GET'])
 def get_data(request):
-    return StreamingHttpResponse(streamer(),content_type="text/event-stream")
+    if "text/event-stream" in request.headers.get("Accept", ""):
+        response = StreamingHttpResponse(streamer(), content_type="text/event-stream")
+        response["X-Accel-Buffering"] = "no"
+        response["Cache-Control"] = "no-cache"
+        return response
+    return render(request, "andon.html")
 
 def streamer():
     while True:
@@ -19,4 +23,3 @@ def streamer():
         else:
             yield 'data: {"message": "No data yet"}\n\n'
         time.sleep(0.2)
-
