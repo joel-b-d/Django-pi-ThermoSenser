@@ -21,4 +21,4 @@ def streamer():
             yield f"data: {json.dumps(data)}\n\n"
         else:
             yield 'data: {"message": "No data coming"}\n\n'
-        time.sleep(0.2)
+        time.sleep(20)
