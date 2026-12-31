@@ -26,7 +26,16 @@ SECRET_KEY = 'django-insecure-qlvwq412g2w-fuq@&geo27&gl2yba$*as#c&7)z^-b(b6=5ji*
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    'django-pi-thermosenser.onrender.com',
+    '.onrender.com',
+    '127.0.0.1',
+    'localhost',
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://django-pi-thermosenser.onrender.com',
+]
 
 
 # Application definition
