@@ -37,7 +37,7 @@
     const fahEl = document.getElementById("fah");
     const timeEl = document.getElementById("time");
 
-    const source = new EventSource("http://127.0.0.1:8000/api/temp_rec/");
+    const source = new EventSource("http://127.0.0.1:8000/api/data/");
 
     source.onmessage = (event) => {
       const data = JSON.parse(event.data);

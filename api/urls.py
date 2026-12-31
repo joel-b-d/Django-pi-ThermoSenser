@@ -2,5 +2,6 @@ from .views import *
 from django.urls import path
 
 urlpatterns = [
-    path('temp_rec/',get_data),
+    path('data/',get_data),
+    path('andon/',andon),
 ]
