@@ -26,9 +26,7 @@ def streamer():
             yield f"data: {json.dumps(data)}\n\n"
         else:
             yield 'data: {"message": "No data coming"}\n\n'
-<<<<<<< HEAD
         time.sleep(20)
-=======
 
 
 @api_view(['POST'])
@@ -39,4 +37,3 @@ def send_post(request):
          return Response(serializer.data,status=status.HTTP_200_CREATED)
     return Response(serializer.error,status=status.HTTP_400_BAD_REQUEST)
     
->>>>>>> 7644fe2 (post method included baby)

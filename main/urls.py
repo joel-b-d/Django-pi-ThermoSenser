@@ -2,6 +2,7 @@ from .views import *
 from django.urls import path
 
 urlpatterns = [
-    path('data/',get_data),
+    path('data/',recieve_get),
     path('',andon),
+    path('sender/',send_post)
 ]
