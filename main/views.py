@@ -26,7 +26,7 @@ def streamer():
             yield f"data: {json.dumps(data)}\n\n"
         else:
             yield 'data: {"message": "No data coming"}\n\n'
-        time.sleep(20)
+        time.sleep(22)
 
 
 @api_view(['POST'])

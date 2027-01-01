@@ -1,29 +1,31 @@
 import RPi.GPIO as GPIO
 import time
+import requests
 
-# GPIO pins wired to the MAX6675 module
-SCK_PIN = 9  # Serial clock, Raspberry Pi drives this
-CS_PIN = 10   # Chip select, active LOW to start a reading
-SO_PIN = 11    # Serial data out from the module (there is no MOSI, the chip is read-only)
+URL="https://django-pi-thermosenser.onrender.com/sender/"
 
-# Setup GPIO
+# GPIO pins 
+SCK_PIN = 9  # Serial clock
+CS_PIN = 10  # Chip select
+SO_PIN = 11  # Serial data out | there is no MOSI, the chip is read-only
+
 GPIO.setmode(GPIO.BCM)
 GPIO.setup(SCK_PIN, GPIO.OUT)
 GPIO.setup(CS_PIN, GPIO.OUT)
 GPIO.setup(SO_PIN, GPIO.IN)
 
-# Keep the module idle until we are ready to read from it
+# at idle chip selector high and clock low
 GPIO.output(CS_PIN, GPIO.HIGH)
 GPIO.output(SCK_PIN, GPIO.LOW)
 
 
 def read_celsius():
-    # Pull CS LOW to tell the MAX6675 to start a conversion/output cycle
+    # cs to low to indicate start send 16 bit
     GPIO.output(CS_PIN, GPIO.LOW)
 
     raw_value = 0
     for i in range(16):
-        # The MAX6675 shifts out one bit of the 16-bit word on every clock pulse, MSB first
+        # clock high then one bit from last released
         GPIO.output(SCK_PIN, GPIO.HIGH)
         raw_value <<= 1
         if GPIO.input(SO_PIN):
@@ -37,7 +39,7 @@ def read_celsius():
     if raw_value & 0x4:
         return None
 
-    # Bits D14:D3 hold the 12-bit temperature reading, each step is 0.25°C
+    # Bits D14-D3 contain 12-bit temperature reading | each step is 0.25°C
     return (raw_value >> 3) * 0.25
 
 
@@ -49,9 +51,15 @@ try:
             print("No thermocouple attached, check the probe wiring")
         else:
             fahrenheit = celsius * 9 / 5 + 32
-            print(f"Temperature: {celsius:.2f}°C  ~  {fahrenheit:.2f}°F")
+            serializer=requests.post(URL,json={"deg": celsius, "fah": fahrenheit}, timeout=5)
+            print(f"Degree: {celsius:.2f}°C  Fahrenheit :{fahrenheit:.2f}°F \n|XXX|  ", 
+                   serializer.status_code,serializer.text)
 
         time.sleep(.22)
+
+
+except requests.exceptions.RequestException as e:
+    print("send failed sir,  ", e)
 
 except KeyboardInterrupt:
     print("\nExiting...")
