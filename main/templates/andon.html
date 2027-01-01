@@ -37,7 +37,7 @@
     const fahEl = document.getElementById("fah");
     const timeEl = document.getElementById("time");
 
-    const source = new EventSource("/main/data/");
+    const source = new EventSource("/data/");
 
     source.onmessage = (event) => {
       const data = JSON.parse(event.data);
