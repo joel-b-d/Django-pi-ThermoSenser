@@ -4,12 +4,17 @@ from django.http import StreamingHttpResponse
 from django.shortcuts import render
 from .models import sensor_model
 from .serializer import serial_convert
-
+from datetime import timedelta
+from django.utils import timezone
+from .models import sensor_model
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from rest_framework import status
 
 def andon(request):
     return render(request, "andon.html")
 
-def get_data(request):
+def recieve_get(request):
         response = StreamingHttpResponse(streamer(), content_type="text/event-stream")
         return response
 
@@ -21,4 +26,17 @@ def streamer():
             yield f"data: {json.dumps(data)}\n\n"
         else:
             yield 'data: {"message": "No data coming"}\n\n'
+<<<<<<< HEAD
         time.sleep(20)
+=======
+
+
+@api_view(['POST'])
+def send_post(request):
+    serializer=serial_convert(data=request.data)
+    if serializer.is_valid():
+         serializer.save()
+         return Response(serializer.data,status=status.HTTP_200_CREATED)
+    return Response(serializer.error,status=status.HTTP_400_BAD_REQUEST)
+    
+>>>>>>> 7644fe2 (post method included baby)
